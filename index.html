@@ -532,6 +532,7 @@
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
           <button type="button" class="btn btn-sm btn-ghost" id="btnShopAllDays" onclick="selectAllShopDays(true)">Tutti e 7 i giorni</button>
           <button type="button" class="btn btn-sm btn-ghost" id="btnShopNoDays" onclick="selectAllShopDays(false)">Deseleziona tutti</button>
+          <button type="button" class="btn btn-sm btn-accent" id="btnShopExport" onclick="exportShoppingListForWhatsApp()">📤 Invia lista</button>
           <button type="button" class="btn btn-sm btn-danger" id="btnShopClearCart" onclick="clearCheckedShopping()">Svuota carrello</button>
         </div>
 
@@ -955,6 +956,10 @@
         shop_est_total: 'Spesa totale stimata',
         shop_all_days: 'Tutti e 7 i giorni',
         shop_reset_days: 'Deseleziona tutti',
+        shop_export_btn: '📤 Invia lista',
+        shop_export_title: '🛒 Lista della Spesa',
+        shop_export_empty: 'Nessun prodotto da esportare per i giorni selezionati.',
+        shop_export_copied: '📋 Lista copiata! Incollala su WhatsApp',
         shop_clear_cart: 'Svuota carrello',
         shop_custom_ph: 'Es. Caffè 250 g, Acqua...',
         shop_select_day_hint: '👆 Tocca almeno un giorno qui sopra per generare gli ingredienti da comprare.',
@@ -965,7 +970,7 @@
         shop_in_cart: '🛒 Già nel Carrello',
         shop_total_lbl: 'Totale',
         cat_verdura: '🥬 Verdura Fresca',
-        cat_frutta: '🍎 Fruta Fresca',
+        cat_frutta: '🍎 Frutta Fresca',
         cat_proteine: '🥩 Carne, Pesce & Proteine',
         cat_frigo: '🧀 Banco Frigo (Latticini, Salumi & Freschi)',
         cat_forno: '🥖 Pane, Pasta & Cereali',
@@ -1079,6 +1084,8 @@
         modal_paste_clip: '📋 Incolla',
         modal_swap_title: '🔄 Scegli un piatto alternativo',
         swap_variant: 'Alternativa',
+        swap_original: 'Originale',
+        swap_plan_variant: 'Variante del piano',
         swap_choose: '✅ Usa questo piatto',
         toast_colors_reset: 'Colori originali ripristinati',
         toast_active: 'Selezionato: ',
@@ -1157,18 +1164,29 @@
 [Scrivi qui la tua richiesta: es. Dieta settimanale 1700 kcal vegetariana e onnivora OPPURE scheda workout 4 giorni + 3 giorni riposo].
 
 Usa ESATTAMENTE questa struttura JSON (mantieni le chiavi giorni Lunedì..Domenica e categorie Verdura|Frutta|Proteine|Frigo|Forno|Dispensa):
-- Per una DIETA (includi sempre "price" in euro con stima del prezzo medio al supermercato per la quantità indicata):
+- Per una DIETA (includi sempre "price" in euro con stima del prezzo medio al supermercato per la quantità indicata, e per Pranzo/Cena includi anche 1-2 "alternatives" compatibili):
 {
   "name": "🥗 Nome del Piano",
   "veg": {
     "Lunedì": [
       {
-        "slot": "Colazione",
-        "kcal": 360,
-        "title": "Descrizione pasto",
+        "slot": "Pranzo",
+        "kcal": 550,
+        "title": "Descrizione pasto principale",
         "recipe": "1. Passaggio preparazione...",
         "items": [
           { "name": "Ingrediente", "qty": 200, "unit": "g", "cat": "Verdura|Frutta|Proteine|Frigo|Forno|Dispensa", "price": 0.95 }
+        ],
+        "alternatives": [
+          {
+            "tag": "Variante veloce",
+            "title": "Piatto alternativo equival. kcal",
+            "kcal": 540,
+            "recipe": "1. Preparazione alternativa...",
+            "items": [
+              { "name": "Ingrediente alt", "qty": 150, "unit": "g", "cat": "Forno", "price": 0.80 }
+            ]
+          }
         ]
       }
     ]
@@ -1191,7 +1209,7 @@ Usa ESATTAMENTE questa struttura JSON (mantieni le chiavi giorni Lunedì..Domeni
 }`,
         ai_prompt_image: `Analizza questa immagine (foto/screenshot di una dieta o scheda allenamento) e convertila SOLO in un codice JSON valido per l'app NutriFit Flow (senza testo aggiuntivo).
 
-1. Se è una DIETA, stima anche il prezzo medio al supermercato in euro ("price") per ciascun ingrediente (usa "Frigo" per latticini, formaggi, salumi e paste fresche) e restituisci:
+1. Se è una DIETA, stima anche il prezzo medio al supermercato in euro ("price") per ciascun ingrediente (usa "Frigo" per latticini, formaggi, salumi e paste fresche), includi eventuali varianti presenti nell'immagine dentro "alternatives" e restituisci:
 {
   "name": "🥗 Piano da Foto",
   "veg": {
@@ -1203,6 +1221,17 @@ Usa ESATTAMENTE questa struttura JSON (mantieni le chiavi giorni Lunedì..Domeni
         "recipe": "1. Preparazione breve",
         "items": [
           { "name": "Ingrediente", "qty": 100, "unit": "g|ml|pz", "cat": "Verdura|Frutta|Proteine|Frigo|Forno|Dispensa", "price": 1.35 }
+        ],
+        "alternatives": [
+          {
+            "tag": "Alternativa",
+            "title": "Eventuale piatto alternativo",
+            "kcal": 400,
+            "recipe": "1. Preparazione breve",
+            "items": [
+              { "name": "Ingrediente", "qty": 100, "unit": "g", "cat": "Dispensa", "price": 1.10 }
+            ]
+          }
         ]
       }
     ]
@@ -1296,6 +1325,10 @@ Usa ESATTAMENTE questa struttura JSON (mantieni le chiavi giorni Lunedì..Domeni
         shop_est_total: 'Estimated full list',
         shop_all_days: 'All 7 days',
         shop_reset_days: 'Unselect all',
+        shop_export_btn: '📤 Share list',
+        shop_export_title: '🛒 Shopping List',
+        shop_export_empty: 'No items to export for the selected days.',
+        shop_export_copied: '📋 List copied! Paste it into WhatsApp',
         shop_clear_cart: 'Empty cart',
         shop_custom_ph: 'E.g. Coffee 250 g, Water...',
         shop_select_day_hint: '👆 Tap at least one day above to generate your shopping ingredients.',
@@ -1420,6 +1453,8 @@ Usa ESATTAMENTE questa struttura JSON (mantieni le chiavi giorni Lunedì..Domeni
         modal_paste_clip: '📋 Paste',
         modal_swap_title: '🔄 Choose an alternative dish',
         swap_variant: 'Alternative',
+        swap_original: 'Original',
+        swap_plan_variant: 'Plan variant',
         swap_choose: '✅ Use this dish',
         toast_colors_reset: 'Default colors restored',
         toast_active: 'Selected: ',
@@ -1498,18 +1533,29 @@ Usa ESATTAMENTE questa struttura JSON (mantieni le chiavi giorni Lunedì..Domeni
 [Write your request here: e.g. Weekly 1700 kcal vegetarian and omnivore meal plan OR 4-day workout + 3 rest days].
 
 Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and categories Verdura|Frutta|Proteine|Frigo|Forno|Dispensa):
-- For a MEAL PLAN (always include "price" in euros estimating average supermarket cost for the listed quantity):
+- For a MEAL PLAN (always include "price" in euros estimating average supermarket cost for the listed quantity, and for Lunch/Dinner include 1-2 compatible "alternatives"):
 {
   "name": "🥗 Plan Name",
   "veg": {
     "Lunedì": [
       {
-        "slot": "Breakfast",
-        "kcal": 360,
-        "title": "Meal description",
+        "slot": "Lunch",
+        "kcal": 550,
+        "title": "Main meal description",
         "recipe": "1. Preparation step...",
         "items": [
           { "name": "Ingredient", "qty": 200, "unit": "g", "cat": "Verdura|Frutta|Proteine|Frigo|Forno|Dispensa", "price": 0.95 }
+        ],
+        "alternatives": [
+          {
+            "tag": "Quick option",
+            "title": "Alternative dish with similar kcal",
+            "kcal": 540,
+            "recipe": "1. Alternative preparation...",
+            "items": [
+              { "name": "Alt ingredient", "qty": 150, "unit": "g", "cat": "Forno", "price": 0.80 }
+            ]
+          }
         ]
       }
     ]
@@ -1532,7 +1578,7 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
 }`,
         ai_prompt_image: `Analyze this image (photo/screenshot of a diet or workout sheet) and convert it ONLY into valid JSON code for the NutriFit Flow app (no extra text).
 
-1. If it is a MEAL PLAN, also estimate average supermarket price in euros ("price") for each ingredient (use "Frigo" for dairy, cheese, deli meats, and fresh pasta) and return:
+1. If it is a MEAL PLAN, also estimate average supermarket price in euros ("price") for each ingredient (use "Frigo" for dairy, cheese, deli meats, and fresh pasta), include any alternatives shown in "alternatives", and return:
 {
   "name": "🥗 Plan from Photo",
   "veg": {
@@ -1544,6 +1590,17 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
         "recipe": "1. Short preparation",
         "items": [
           { "name": "Ingredient", "qty": 100, "unit": "g|ml|pz", "cat": "Verdura|Frutta|Proteine|Frigo|Forno|Dispensa", "price": 1.35 }
+        ],
+        "alternatives": [
+          {
+            "tag": "Alternative",
+            "title": "Optional alternative dish",
+            "kcal": 400,
+            "recipe": "1. Short preparation",
+            "items": [
+              { "name": "Ingredient", "qty": 100, "unit": "g", "cat": "Dispensa", "price": 1.10 }
+            ]
+          }
         ]
       }
     ]
@@ -1637,6 +1694,10 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
         shop_est_total: 'Budget total estimé',
         shop_all_days: 'Les 7 jours',
         shop_reset_days: 'Tout décocher',
+        shop_export_btn: '📤 Envoyer liste',
+        shop_export_title: '🛒 Liste de Courses',
+        shop_export_empty: 'Aucun produit à exporter pour les jours sélectionnés.',
+        shop_export_copied: '📋 Liste copiée ! Collez-la sur WhatsApp',
         shop_clear_cart: 'Vider le panier',
         shop_custom_ph: 'Ex. Café 250 g, Eau...',
         shop_select_day_hint: '👆 Touchez au moins un jour ci-dessus pour générer les ingrédients.',
@@ -1761,6 +1822,8 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
         modal_paste_clip: '📋 Coller',
         modal_swap_title: '🔄 Choisir un plat alternatif',
         swap_variant: 'Alternative',
+        swap_original: 'Original',
+        swap_plan_variant: 'Variante du plan',
         swap_choose: '✅ Utiliser ce plat',
         toast_colors_reset: 'Couleurs par défaut restaurées',
         toast_active: 'Sélectionné : ',
@@ -1772,7 +1835,7 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
         toast_prompt_copied: 'Texte copié ! Collez-le maintenant dans votre chat IA',
         toast_pasted: 'Texte collé !',
         toast_paste_hint: 'Maintenez le doigt dans le cadre blanc et touchez "Coller".',
-        toast_json_ok: 'Plan chargé avec succès !',
+        toast_json_ok: 'Plan chargé con succès !',
         err_json_empty: 'Veuillez d\'abord coller le code.',
         err_json_invalid: 'Le texte collé n\'est pas un code valide.',
         err_json_no_data: 'Données valides manquantes dans le code.',
@@ -1801,12 +1864,12 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
           pranzo: 'Déjeuner',
           cena: 'Dîner',
           m1_title: '200 ml Lait + 40 g Flocons d\'avoine + 1 Pomme (Exemple)',
-          m1_recipe: '1. Versez le lait et ajoutez les flocons d\'avoine.\n2. Accompagnez d\'1 pomme fraîche.',
+          m1_recipe: '1. Versez le lait et ajoutez les flocons d\'avena.\n2. Accompagnez d\'1 pomme fraîche.',
           m2_omn_title: '70 g Riz + 120 g Blanc de poulet + 150 g Légumes variés (Exemple)',
           m2_veg_title: '70 g Riz + 120 g Pois chiches + 150 g Légumes variés (Exemple)',
           m2_recipe: '1. Faites cuire le riz.\n2. Servez avec le poulet (ou pois chiches) et les légumes.',
-          m3_omn_title: '120 g Cabillaud + 50 g Pain + 150 g Salade verte (Exemple)',
-          m3_veg_title: '100 g Ricotta + 50 g Pain + 150 g Salade verte (Exemple)',
+          m3_omn_title: '120 g Cabillaud + 50 g Pain + 150 g Salade verde (Exemple)',
+          m3_veg_title: '100 g Ricotta + 50 g Pain + 150 g Salade verde (Exemple)',
           m3_recipe: '1. Préparez le poisson (ou servez la ricotta).\n2. Accompagnez de pain et salade.',
           swap_tag: 'Exemple Démo',
           swap_title: '70 g Pâtes + 100 g Légumineuses + 150 g Légumes (Exemple)',
@@ -1830,27 +1893,38 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
           e1: 'Marche sur place / Échauffement (Exemple)',
           e2: 'Pompes douces au mur (Exemple)',
           e3: 'Gainage léger (Exemple)',
-          e4: 'Mobilité épaules et bras (Exemple)',
+          e4: 'Mobilità épaules et bras (Exemple)',
           e5: 'Abdominaux doux (Exemple)',
           e6: 'Étirements dos et jambes (Exemple)',
           e7: 'Respiration et détente (Exemple)'
         },
-        ai_prompt_scratch: `Génère UNIQUEMENT un code JSON valide (sans texte avant ni après) pour l'application NutriFit Flow.
+        ai_prompt_scratch: `Génère UNIQUEMENT un codice JSON valide (sans texte avant ni après) pour l'application NutriFit Flow.
 [Écris ici ta demande : es. Régime hebdomadaire 1700 kcal végétarien et omnivore OU programme workout 4 jours + 3 jours repos].
 
 Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lunedì..Domenica et catégories Verdura|Frutta|Proteine|Frigo|Forno|Dispensa) :
-- Pour un PLAN ALIMENTAIRE (inclus toujours "price" en euros estimé selon les prix moyens en supermarché pour la quantité indiquée) :
+- Pour un PLAN ALIMENTAIRE (inclus toujours "price" en euros estimé selon les prix moyens en supermarché pour la quantité indiquée, et 1-2 "alternatives" pour Déjeuner/Dîner) :
 {
   "name": "🥗 Nom du Plan",
   "veg": {
     "Lunedì": [
       {
-        "slot": "Petit-déjeuner",
-        "kcal": 360,
+        "slot": "Déjeuner",
+        "kcal": 550,
         "title": "Description du repas",
         "recipe": "1. Étape de préparation...",
         "items": [
           { "name": "Ingrédient", "qty": 200, "unit": "g", "cat": "Verdura|Frutta|Proteine|Frigo|Forno|Dispensa", "price": 0.95 }
+        ],
+        "alternatives": [
+          {
+            "tag": "Variante rapide",
+            "title": "Plat alternatif équivalent kcal",
+            "kcal": 540,
+            "recipe": "1. Préparation alternative...",
+            "items": [
+              { "name": "Ingrédient alt", "qty": 150, "unit": "g", "cat": "Forno", "price": 0.80 }
+            ]
+          }
         ]
       }
     ]
@@ -1873,7 +1947,7 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
 }`,
         ai_prompt_image: `Analyse cette image (photo/capture d'écran d'un plan alimentaire ou programme sportif) et convertis-la UNIQUEMENT en code JSON valide pour l'application NutriFit Flow (sans texte supplémentaire).
 
-1. S'il s'agit d'un PLAN ALIMENTAIRE, estime aussi le prix moyen en supermarché en euros ("price") pour chaque ingrédient (utilise "Frigo" pour produits laitiers, fromages, charcuterie et pâtes fraîches) et renvoie :
+1. S'il s'agit d'un PLAN ALIMENTAIRE, estime aussi le prix moyen en supermarché en euros ("price") pour chaque ingrédient (utilise "Frigo" pour produits laitiers, fromages, charcuterie et pâtes fraîches), inclus les variantes éventuelles dans "alternatives" et renvoie :
 {
   "name": "🥗 Plan depuis Photo",
   "veg": {
@@ -1885,6 +1959,17 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
         "recipe": "1. Préparation courte",
         "items": [
           { "name": "Ingrédient", "qty": 100, "unit": "g|ml|pz", "cat": "Verdura|Frutta|Proteine|Frigo|Forno|Dispensa", "price": 1.35 }
+        ],
+        "alternatives": [
+          {
+            "tag": "Alternative",
+            "title": "Plat alternatif éventuel",
+            "kcal": 400,
+            "recipe": "1. Préparation courte",
+            "items": [
+              { "name": "Ingrédient", "qty": 100, "unit": "g", "cat": "Dispensa", "price": 1.10 }
+            ]
+          }
         ]
       }
     ]
@@ -1977,6 +2062,10 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
         shop_est_total: 'Gasto total estimado',
         shop_all_days: 'Los 7 días',
         shop_reset_days: 'Desmarcar todos',
+        shop_export_btn: '📤 Enviar lista',
+        shop_export_title: '🛒 Lista de la Compra',
+        shop_export_empty: 'No hay productos para exportar en los días seleccionados.',
+        shop_export_copied: '📋 ¡Lista copiada! Pégala en WhatsApp',
         shop_clear_cart: 'Vaciar carrito',
         shop_custom_ph: 'Ej. Café 250 g, Agua...',
         shop_select_day_hint: '👆 Toca al menos un día arriba para generar los ingredientes.',
@@ -2101,6 +2190,8 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
         modal_paste_clip: '📋 Pegar',
         modal_swap_title: '🔄 Elige un plato alternativo',
         swap_variant: 'Alternativa',
+        swap_original: 'Original',
+        swap_plan_variant: 'Variante del plan',
         swap_choose: '✅ Usar este plato',
         toast_colors_reset: 'Colores originales restablecidos',
         toast_active: 'Seleccionado: ',
@@ -2179,18 +2270,29 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
 [Escribe aquí tu petición: ej. Dieta semanal 1700 kcal vegetariana y omnívora O rutina workout 4 días + 3 días descanso].
 
 Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lunedì..Domenica y categorías Verdura|Frutta|Proteine|Frigo|Forno|Dispensa):
-- Para una DIETA (incluye siempre "price" en euros con estimación del precio medio en supermercados para la cantidad indicada):
+- Para una DIETA (incluye siempre "price" en euros con estimación del precio medio en supermercados para la cantidad indicada, y para Comida/Cena incluye 1-2 "alternatives" compatibles):
 {
   "name": "🥗 Nombre del Plan",
   "veg": {
     "Lunedì": [
       {
-        "slot": "Desayuno",
-        "kcal": 360,
-        "title": "Descripción comida",
+        "slot": "Comida",
+        "kcal": 550,
+        "title": "Descripción comida principal",
         "recipe": "1. Paso de preparación...",
         "items": [
           { "name": "Ingrediente", "qty": 200, "unit": "g", "cat": "Verdura|Frutta|Proteine|Frigo|Forno|Dispensa", "price": 0.95 }
+        ],
+        "alternatives": [
+          {
+            "tag": "Variante rápida",
+            "title": "Plato alternativo equival. kcal",
+            "kcal": 540,
+            "recipe": "1. Preparación alternativa...",
+            "items": [
+              { "name": "Ingrediente alt", "qty": 150, "unit": "g", "cat": "Forno", "price": 0.80 }
+            ]
+          }
         ]
       }
     ]
@@ -2211,9 +2313,9 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
     "Martedì": [], "Mercoledì": [ ... ], "Giovedì": [], "Venerdì": [ ... ], "Sabato": [], "Domenica": []
   }
 }`,
-        ai_prompt_image: `Analiza esta imagen (foto/capture de una dieta o tabla de entrenamiento) y conviértela SOLO en un código JSON válido para la app NutriFit Flow (sin texto adicional).
+        ai_prompt_image: `Analiza esta imagen (foto/captura de una dieta o tabla de entrenamiento) y convertila SOLO en un código JSON válido para la app NutriFit Flow (sin texto adicional).
 
-1. Si es una DIETA, estima también el precio medio en supermercados en euros ("price") para cada ingrédient (usa "Frigo" para lácteos, quesos, embutidos y pasta fresca) y devuelve:
+1. Si es una DIETA, estima también el precio medio en supermercados en euros ("price") para cada ingrediente (usa "Frigo" para lácteos, quesos, embutidos y pasta fresca), incluye posibles variantes dentro de "alternatives" y devuelve:
 {
   "name": "🥗 Plan desde Foto",
   "veg": {
@@ -2225,6 +2327,17 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
         "recipe": "1. Preparación breve",
         "items": [
           { "name": "Ingrediente", "qty": 100, "unit": "g|ml|pz", "cat": "Verdura|Frutta|Proteine|Frigo|Forno|Dispensa", "price": 1.35 }
+        ],
+        "alternatives": [
+          {
+            "tag": "Alternativa",
+            "title": "Posible plato alternativo",
+            "kcal": 400,
+            "recipe": "1. Preparación breve",
+            "items": [
+              { "name": "Ingrediente", "qty": 100, "unit": "g", "cat": "Dispensa", "price": 1.10 }
+            ]
+          }
         ]
       }
     ]
@@ -2296,7 +2409,8 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
             { name: dm.i_latte, qty: 200, unit: 'ml', cat: 'Frigo', price: 0.35 },
             { name: dm.i_avena, qty: 40, unit: 'g', cat: 'Forno', price: 0.16 },
             { name: dm.i_mele, qty: 1, unit: 'pz', cat: 'Frutta', price: 0.46 }
-          ]
+          ],
+          alternatives: []
         },
         {
           slot: dm.pranzo,
@@ -2309,7 +2423,8 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
               ? { name: dm.i_pollo, qty: 120, unit: 'g', cat: 'Proteine', price: 1.49 }
               : { name: dm.i_ceci, qty: 120, unit: 'g', cat: 'Dispensa', price: 0.42 },
             { name: dm.i_verdure, qty: 150, unit: 'g', cat: 'Verdura', price: 0.51 }
-          ]
+          ],
+          alternatives: []
         },
         {
           slot: dm.cena,
@@ -2322,7 +2437,8 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
               : { name: dm.i_ricotta, qty: 100, unit: 'g', cat: 'Frigo', price: 0.68 },
             { name: dm.i_pane, qty: 50, unit: 'g', cat: 'Forno', price: 0.23 },
             { name: dm.i_insalata, qty: 150, unit: 'g', cat: 'Verdura', price: 1.19 }
-          ]
+          ],
+          alternatives: []
         }
       ];
 
@@ -2406,6 +2522,7 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
       document.getElementById('btnShopModeBoth').textContent = t('mode_both');
       document.getElementById('btnShopAllDays').textContent = t('shop_all_days');
       document.getElementById('btnShopNoDays').textContent = t('shop_reset_days');
+      document.getElementById('btnShopExport').textContent = t('shop_export_btn');
       document.getElementById('btnShopClearCart').textContent = t('shop_clear_cart');
       document.getElementById('customShopItem').placeholder = t('shop_custom_ph');
 
@@ -2740,6 +2857,7 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
 
     let currentTabName = 'menu';
     let swapTarget = null;
+    let currentSwapCandidates = [];
     let pendingDeletionTarget = null;
 
     const cloneObj = (obj) => JSON.parse(JSON.stringify(obj));
@@ -2791,7 +2909,7 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
       const el = document.getElementById(id);
       if (el) el.classList.remove('open');
       if (id === 'confirmDeleteModal') pendingDeletionTarget = null;
-      if (id === 'swapModal') swapTarget = null;
+      if (id === 'swapModal') { swapTarget = null; currentSwapCandidates = []; }
     }
 
     function safeLoadState() {
@@ -3068,7 +3186,7 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
     }
 
     /* ==========================================================================
-8. GUIDA AI & IMPORTA QUI (CON FIX BLINDATO CONTRO DATI MALFORMATI)
+8. GUIDA AI & IMPORTA QUI (CON VARIANTI & FIX DATI MALFORMATI)
     ========================================================================== */
     function openAiJsonGuideModal() {
       document.getElementById('promptFromScratchPreview').textContent = t('ai_prompt_scratch');
@@ -3125,6 +3243,16 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
       }));
     }
 
+    function normalizeDietItemsList(items) {
+      return Array.isArray(items) ? items.map(it => ({
+        name: (it && it.name) ? String(it.name) : 'Ingrediente',
+        qty: (it && Number(it.qty)) || 0,
+        unit: (it && it.unit) ? String(it.unit) : 'g',
+        cat: (it && it.cat) ? String(it.cat) : 'Dispensa',
+        price: (it && it.price != null && !isNaN(Number(it.price))) ? Number(it.price) : undefined
+      })) : [];
+    }
+
     function normalizeDietPlanObject(plan, idx = 0) {
       const clean = cloneObj(plan);
       if (!clean.id) clean.id = 'diet_' + Date.now() + '_' + idx;
@@ -3141,13 +3269,15 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
             m.kcal = Number(m.kcal) || 0;
             m.title = m.title || '';
             m.recipe = m.recipe || '';
-            m.items = Array.isArray(m.items) ? m.items.map(it => ({
-              name: (it && it.name) ? String(it.name) : 'Ingrediente',
-              qty: (it && Number(it.qty)) || 0,
-              unit: (it && it.unit) ? String(it.unit) : 'g',
-              cat: (it && it.cat) ? String(it.cat) : 'Dispensa',
-              price: (it && it.price != null && !isNaN(Number(it.price))) ? Number(it.price) : undefined
-            })) : [];
+            m.items = normalizeDietItemsList(m.items);
+            const rawAlts = Array.isArray(m.alternatives) ? m.alternatives : (Array.isArray(m.variants) ? m.variants : []);
+            m.alternatives = rawAlts.map(alt => ({
+              tag: (alt && alt.tag) ? String(alt.tag) : '',
+              title: (alt && alt.title) ? String(alt.title) : '',
+              kcal: (alt && Number(alt.kcal)) || m.kcal,
+              recipe: (alt && alt.recipe) ? String(alt.recipe) : '',
+              items: normalizeDietItemsList(alt && alt.items)
+            })).filter(a => a.title);
             return m;
           });
         });
@@ -3302,7 +3432,7 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
     }
 
     /* ==========================================================================
-10. MENÙ SETTIMANALE & LOG CALORIE PASTO
+10. MENÙ SETTIMANALE, VARIANTI PASTI & LOG CALORIE
     ========================================================================== */
     function getAvailablePlanModes() {
       const plan = ensureCollectionState('diet');
@@ -3438,7 +3568,8 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
         const mealKey = `${appState.selectedDietPlanId}_${appState.dietMode}_${appState.selectedDay}_${idx}`;
         const isLoggedToday = (Number(todayLoggedMap[mealKey]) || 0) > 0;
         const kcalNum = Math.round(Number(meal.kcal) || 0);
-        const canSwap = swappableSlots.includes((meal.slot || '').toLowerCase().trim());
+        const hasExplicitAlts = Array.isArray(meal.alternatives) && meal.alternatives.length > 0;
+        const canSwap = hasExplicitAlts || swappableSlots.includes((meal.slot || '').toLowerCase().trim());
         return `
           <div class="meal-card">
             <div class="meal-top">
@@ -3464,8 +3595,60 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
     }
 
     function openSwapModal(mealIdx) {
-      swapTarget = { mode: appState.dietMode, day: appState.selectedDay, idx: mealIdx };
-      document.getElementById('swapOptionsList').innerHTML = appState.customSwapMeals.map((opt, i) => `
+      const plan = ensureCollectionState('diet');
+      const mode = appState.dietMode;
+      const day = appState.selectedDay;
+      const currentMeal = ((plan[mode] && plan[mode][day]) || [])[mealIdx];
+      if (!currentMeal) return;
+
+      const candidates = [];
+      const seenTitles = new Set([currentMeal.title]);
+
+      if (Array.isArray(currentMeal.alternatives)) {
+        currentMeal.alternatives.forEach(alt => {
+          if (alt && alt.title && !seenTitles.has(alt.title)) {
+            seenTitles.add(alt.title);
+            candidates.push({
+              tag: alt.tag || t('swap_plan_variant'),
+              title: alt.title,
+              kcal: Number(alt.kcal) || currentMeal.kcal,
+              recipe: alt.recipe || '',
+              items: Array.isArray(alt.items) ? alt.items : []
+            });
+          }
+        });
+      }
+
+      const curSlot = (currentMeal.slot || '').toLowerCase().trim();
+      DAYS_ORDER.forEach(d => {
+        ((plan[mode] && plan[mode][d]) || []).forEach(m => {
+          if (!m || !m.title || seenTitles.has(m.title)) return;
+          if ((m.slot || '').toLowerCase().trim() === curSlot) {
+            seenTitles.add(m.title);
+            candidates.push({
+              tag: getDayFullLabel(d),
+              title: m.title,
+              kcal: Number(m.kcal) || currentMeal.kcal,
+              recipe: m.recipe || '',
+              items: Array.isArray(m.items) ? m.items : []
+            });
+          }
+        });
+      });
+
+      if (!candidates.length) {
+        (appState.customSwapMeals || []).forEach(opt => {
+          if (opt && opt.title && !seenTitles.has(opt.title)) {
+            seenTitles.add(opt.title);
+            candidates.push(opt);
+          }
+        });
+      }
+
+      currentSwapCandidates = candidates;
+      swapTarget = { mode, day, idx: mealIdx };
+
+      document.getElementById('swapOptionsList').innerHTML = candidates.map((opt, i) => `
         <div class="meal-card" style="margin-bottom:8px;">
           <div class="meal-top">
             <span class="meal-slot">${opt.tag ? opt.tag + ' • ' : ''}${t('swap_variant')} #${i + 1}</span>
@@ -3479,17 +3662,31 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
     }
 
     function applyMealSwap(swapIdx) {
-      if (!swapTarget) return;
-      const chosen = appState.customSwapMeals[swapIdx];
+      if (!swapTarget || !currentSwapCandidates[swapIdx]) return;
+      const chosen = currentSwapCandidates[swapIdx];
       const plan = ensureCollectionState('diet');
       const cur = plan[swapTarget.mode][swapTarget.day][swapTarget.idx];
+
+      const prevAlts = Array.isArray(cur.alternatives) ? cloneObj(cur.alternatives) : [];
+      if (!prevAlts.some(a => a.title === cur.title)) {
+        prevAlts.unshift({
+          tag: t('swap_original'),
+          title: cur.title,
+          kcal: cur.kcal,
+          recipe: cur.recipe || '',
+          items: cloneObj(cur.items || [])
+        });
+      }
+
       plan[swapTarget.mode][swapTarget.day][swapTarget.idx] = {
         slot: cur.slot,
         kcal: chosen.kcal,
         title: chosen.title,
         recipe: chosen.recipe,
-        items: cloneObj(chosen.items)
+        items: cloneObj(chosen.items || []),
+        alternatives: prevAlts
       };
+
       closeModal('swapModal');
       saveState(true);
       renderMenuView();
@@ -3498,7 +3695,7 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
     }
 
     /* ==========================================================================
-11. LISTA DELLA SPESA, BANCO FRIGO RAGGRUPPATO, PREZZI MEDI & CARRELLO
+11. LISTA DELLA SPESA, EXPORT WHATSAPP, BANCO FRIGO & CARRELLO
     ========================================================================== */
     function setShopPlanScope(scope) {
       const avail = getAvailablePlanModes();
@@ -3555,6 +3752,118 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
       saveState(true);
       renderShoppingView();
       showToast(t('toast_cart_cleared'));
+    }
+
+    async function exportShoppingListForWhatsApp() {
+      sanitizeRuntimeState();
+      normalizeActivePlanModes();
+
+      if (!appState.shopSelectedDays.length) {
+        showToast(t('shop_export_empty'));
+        return;
+      }
+
+      const plan = ensureCollectionState('diet');
+      const avail = getAvailablePlanModes();
+      const modes = appState.shopPlanScope === 'both' ? avail : [appState.shopPlanScope];
+      const aggregated = {};
+
+      appState.shopSelectedDays.forEach(day => {
+        modes.forEach(m => {
+          ((plan[m] && plan[m][day]) || []).forEach(meal => {
+            (Array.isArray(meal.items) ? meal.items : []).forEach(it => {
+              if (!it || !it.name) return;
+              if (!aggregated[it.name]) {
+                aggregated[it.name] = {
+                  name: it.name,
+                  qty: 0,
+                  unit: it.unit || 'g',
+                  cat: mapToSupermarketAisle(it)
+                };
+              }
+              aggregated[it.name].qty += Number(it.qty) || 0;
+            });
+          });
+        });
+      });
+
+      const catLabels = {
+        'Verdura': t('cat_verdura'),
+        'Frutta': t('cat_frutta'),
+        'Proteine': t('cat_proteine'),
+        'Frigo': t('cat_frigo'),
+        'Forno': t('cat_forno'),
+        'Dispensa': t('cat_dispensa')
+      };
+
+      const orderedDays = DAYS_ORDER.filter(d => appState.shopSelectedDays.includes(d));
+      const daysSummary = orderedDays.length === 7
+        ? t('shop_all_days')
+        : orderedDays.map(d => getDayShortLabel(DAYS_ORDER.indexOf(d))).join(', ');
+
+      const scopeLabel = appState.shopPlanScope === 'both'
+        ? t('mode_both_badge')
+        : (appState.shopPlanScope === 'veg' ? t('mode_veg_short') : t('mode_omn_short'));
+
+      const lines = [
+        `*${t('shop_export_title')}* (${scopeLabel})`,
+        `📅 ${daysSummary}`,
+        ''
+      ];
+
+      let exportedCount = 0;
+      const cats = ['Verdura', 'Frutta', 'Proteine', 'Frigo', 'Forno', 'Dispensa'];
+
+      cats.forEach(cat => {
+        const list = Object.values(aggregated)
+          .filter(it => {
+            const key = `item_${appState.selectedDietPlanId}_${appState.shopPlanScope}_${it.name}`;
+            return it.cat === cat && !appState.shopChecked[key];
+          })
+          .sort((a, b) => a.name.localeCompare(b.name, currentLang));
+
+        if (!list.length) return;
+        lines.push(`*${catLabels[cat]}*`);
+        list.forEach(it => {
+          lines.push(`• ${it.name}: ${formatSupermarketPurchase(it)}`);
+          exportedCount++;
+        });
+        lines.push('');
+      });
+
+      const extraList = appState.customShopItems.filter(c => c && c.id && !appState.shopChecked[c.id]);
+      if (extraList.length) {
+        lines.push(`*${t('shop_extra_cat')}*`);
+        extraList.forEach(c => {
+          lines.push(`• ${c.name}`);
+          exportedCount++;
+        });
+        lines.push('');
+      }
+
+      if (!exportedCount) {
+        showToast(t('shop_export_empty'));
+        return;
+      }
+
+      const finalText = lines.join('\n').trim();
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: t('shop_export_title'), text: finalText });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(finalText)
+          .then(() => showToast(t('shop_export_copied')))
+          .catch(() => fallbackCopyText(finalText));
+      } else {
+        fallbackCopyText(finalText);
+      }
     }
 
     function mapToSupermarketAisle(item) {
@@ -4123,7 +4432,7 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
     }
 
     /* ==========================================================================
-14. FIREBASE CLOUD & SPAZIO CONDIVISO (FIX COMPLETO PER PWA GITHUB)
+14. FIREBASE CLOUD & SPAZIO CONDIVISO
     ========================================================================== */
     function stripUndefinedForFirestore(obj) {
       return JSON.parse(JSON.stringify(obj));
