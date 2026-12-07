@@ -569,14 +569,26 @@
 
         <div class="timer-card">
           <div>
-            <div style="font-size:12.5px; color:var(--accent); font-weight:800; text-transform:uppercase;" id="timerLabel">Timer Esercizi / Pausa</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:12.5px; color:var(--accent); font-weight:800; text-transform:uppercase;" id="timerLabel">Timer Esercizi / Pausa</span>
+              <span class="badge info" id="timerRoundBadge" style="display:none; font-size:11.5px; padding:2px 8px;">Giro 1/5</span>
+            </div>
             <div class="timer-display" id="workoutTimerDisplay">00:20</div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-ghost" onclick="setWorkoutTimerPreset(20)">20s</button>
-            <button type="button" class="btn btn-sm btn-ghost" onclick="setWorkoutTimerPreset(40)">40s</button>
-            <button type="button" class="btn btn-sm btn-ghost" onclick="setWorkoutTimerPreset(60)">60s</button>
-            <button type="button" class="btn btn-sm btn-accent" id="btnTimerToggle" onclick="toggleWorkoutTimer()">▶ Avvia</button>
+          <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+              <button type="button" class="btn btn-sm btn-ghost" onclick="setWorkoutTimerPreset(20)">20s</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="setWorkoutTimerPreset(40)">40s</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="setWorkoutTimerPreset(60)">60s</button>
+              <button type="button" class="btn btn-sm btn-accent" id="btnTimerToggle" onclick="toggleWorkoutTimer()">▶ Avvia</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; align-items:center;">
+              <span style="font-size:11.5px; font-weight:700; color:var(--muted);" id="timerSeriesLbl">Serie auto:</span>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="setWorkoutSeriesPreset(5, 40)">🔁 5x40s</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="setWorkoutSeriesPreset(5, 30)">🔁 5x30s</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="setWorkoutSeriesPreset(4, 30)">🔁 4x30s</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="setWorkoutSeriesPreset(3, 45)">🔁 3x45s</button>
+            </div>
           </div>
         </div>
 
@@ -907,7 +919,7 @@
         toast_tips_restored: 'Consigli guida riattivati!',
         tip_menu: '<strong>Come funziona:</strong> Tocca un giorno qui sotto. Premi <strong>➕ kcal</strong> per segnare un pasto fatto, oppure <strong>👨‍🍳 Preparazione</strong> per leggere la ricetta.',
         tip_shop: '<strong>Come funziona:</strong> Scegli i giorni per cui devi fare la spesa: la lista si calcola da sola. Al supermercato <strong>tocca un prodotto</strong> per metterlo nel carrello.',
-        tip_workout: '<strong>Come funziona:</strong> Scegli il giorno per vedere gli esercizi. Usa il <strong>Timer</strong> in alto per le pause e poi tocca <strong>Segna kcal bruciate</strong>.',
+        tip_workout: '<strong>Come funziona:</strong> Scegli il giorno per vedere gli esercizi. Usa il <strong>Timer</strong> in alto per le pause o le serie auto e poi tocca <strong>Segna kcal bruciate</strong>.',
         tip_stats: '<strong>Come funziona:</strong> Segna il tuo peso ogni settimana per vedere il grafico verso il tuo obiettivo. Le calorie di pasti ed esercizi si aggiornano da sole.',
         tip_settings: '<strong>Come funziona:</strong> Qui puoi caricare la tua dieta o scheda, cambiare i colori oppure collegare Google per non perdere i dati.',
         help_menu_title: '🥗 Guida rapida: Menù del Giorno',
@@ -915,7 +927,7 @@
         help_shop_title: '🛒 Guida rapida: Lista della Spesa',
         help_shop_body: '<ul class="help-bullet-list"><li><strong>Scegli i giorni:</strong> Seleziona solo i giorni che ti servono per calcolare le quantità esatte.</li><li><strong>Divisa per reparti:</strong> Verdura, Frutta, Banco Frigo e Dispensa sono già separati.</li><li><strong>Spunta mentre compri:</strong> Tocca ogni prodotto per spostarlo nel <strong>Carrello</strong> in fondo e vedere la spesa stimata.</li></ul>',
         help_workout_title: '💪 Guida rapida: Esercizi & Timer',
-        help_workout_body: '<ul class="help-bullet-list"><li><strong>Usa il Timer:</strong> Tocca <strong>20s, 40s o 60s</strong> e poi <strong>▶ Avvia</strong> per cronometrare esercizi o recuperi.</li><li><strong>Giorni di riposo:</strong> L\'app ti avvisa quando non ci sono esercizi previsti.</li><li><strong>Registra l\'allenamento:</strong> Premi <strong>🔥 Segna kcal bruciate</strong> a fine sessione.</li></ul>',
+        help_workout_body: '<ul class="help-bullet-list"><li><strong>Usa il Timer:</strong> Tocca <strong>20s, 40s, 60s</strong> oppure le serie automatiche <strong>5x40s, 5x30s</strong> e premi <strong>▶ Avvia</strong>.</li><li><strong>Sveglia sonora:</strong> Suona a ogni giro e con squillo finale al termine della serie.</li><li><strong>Registra l\'allenamento:</strong> Premi <strong>🔥 Segna kcal bruciate</strong> a fine sessione.</li></ul>',
         help_stats_title: '📊 Guida rapida: Peso & Calorie',
         help_stats_body: '<ul class="help-bullet-list"><li><strong>Segna il peso:</strong> Scrivi il tuo peso di oggi e premi <strong>💾 Salva Peso</strong>. Con almeno 2 pesate vedrai il grafico.</li><li><strong>Fissa il traguardo:</strong> Scrivi il peso che vuoi raggiungere e premi <strong>🎯 Fissa Obiettivo</strong>.</li><li><strong>Diario calorie:</strong> I pasti e gli allenamenti segnati nelle altre schede compaiono qui in automatico.</li></ul>',
         help_settings_title: '⚙️ Guida rapida: Altro & Impostazioni',
@@ -986,6 +998,8 @@
         demo_wk_warn_body: 'Questi esercizi sono dimostrativi. Premi <strong>📥 Importa qui la tua scheda</strong> per caricare la tua scheda personale.',
         demo_wk_warn_btn: '📥 Importa qui la tua scheda',
         timer_label: 'Timer Esercizi / Pausa',
+        timer_series_lbl: 'Serie auto:',
+        timer_round_badge: 'Giro {cur}/{tot}',
         timer_start: '▶ Avvia',
         timer_resume: '▶ Riprendi',
         timer_pause: '⏸ Pausa',
@@ -1108,6 +1122,8 @@
         toast_swapped: 'Piatto sostituito!',
         toast_cart_cleared: 'Carrello svuotato',
         toast_timer_done: '⏱️ Tempo scaduto!',
+        toast_timer_round_done: '🔔 Giro {cur}/{tot} completato! Via al prossimo',
+        toast_timer_series_done: '🏁 Serie completata ({tot} giri)!',
         toast_no_wk_kcal: 'Oggi è giorno di riposo',
         toast_wk_added: '🔥 Segnate -{kcal} kcal bruciate!',
         toast_wk_removed: '↩️ Tolte {kcal} kcal',
@@ -1276,7 +1292,7 @@ Usa ESATTAMENTE questa struttura JSON (mantieni le chiavi giorni Lunedì..Domeni
         toast_tips_restored: 'Helpful tips restored!',
         tip_menu: '<strong>How it works:</strong> Pick a day below. Tap <strong>➕ kcal</strong> to log a meal, or <strong>👨‍🍳 Preparation</strong> to read the recipe.',
         tip_shop: '<strong>How it works:</strong> Select the days you are shopping for: the list builds automatically. At the store, <strong>tap an item</strong> to move it to your cart.',
-        tip_workout: '<strong>How it works:</strong> Pick a day to view exercises. Use the <strong>Timer</strong> at the top for rest breaks, then tap <strong>Log burned kcal</strong>.',
+        tip_workout: '<strong>How it works:</strong> Pick a day to view exercises. Use the <strong>Timer</strong> at the top for rest breaks or auto rounds, then tap <strong>Log burned kcal</strong>.',
         tip_stats: '<strong>How it works:</strong> Log your weight weekly to see the chart toward your goal. Daily meal & workout calories update automatically.',
         tip_settings: '<strong>How it works:</strong> Here you can load your diet or workout, change colors, or connect Google to back up your data.',
         help_menu_title: '🥗 Quick Help: Daily Menu',
@@ -1284,7 +1300,7 @@ Usa ESATTAMENTE questa struttura JSON (mantieni le chiavi giorni Lunedì..Domeni
         help_shop_title: '🛒 Quick Help: Shopping List',
         help_shop_body: '<ul class="help-bullet-list"><li><strong>Pick days:</strong> Select only the days you need so quantities adjust automatically.</li><li><strong>Sorted by aisle:</strong> Produce, Fridge, Bakery, and Pantry are separated for you.</li><li><strong>Check off items:</strong> Tap any product to move it into the <strong>Cart</strong> below and see estimated spending.</li></ul>',
         help_workout_title: '💪 Quick Help: Exercises & Timer',
-        help_workout_body: '<ul class="help-bullet-list"><li><strong>Use the Timer:</strong> Tap <strong>20s, 40s, or 60s</strong> then <strong>▶ Start</strong> to time sets or rests.</li><li><strong>Rest days:</strong> The app lets you know when no workout is scheduled.</li><li><strong>Log workout:</strong> Tap <strong>🔥 Log burned kcal</strong> when finished.</li></ul>',
+        help_workout_body: '<ul class="help-bullet-list"><li><strong>Use the Timer:</strong> Tap <strong>20s, 40s, 60s</strong> or auto rounds like <strong>5x40s, 5x30s</strong> then <strong>▶ Start</strong>.</li><li><strong>Alarm sound:</strong> Beeps after every round and plays a final chime at completion.</li><li><strong>Log workout:</strong> Tap <strong>🔥 Log burned kcal</strong> when finished.</li></ul>',
         help_stats_title: '📊 Quick Help: Weight & Calories',
         help_stats_body: '<ul class="help-bullet-list"><li><strong>Log weight:</strong> Enter today\'s weight and tap <strong>💾 Save Weight</strong>. With 2+ entries you\'ll see your chart.</li><li><strong>Set your goal:</strong> Enter your target weight and tap <strong>🎯 Set Goal</strong>.</li><li><strong>Calorie log:</strong> Meals and workouts logged in other tabs appear here automatically.</li></ul>',
         help_settings_title: '⚙️ Quick Help: More & Settings',
@@ -1355,6 +1371,8 @@ Usa ESATTAMENTE questa struttura JSON (mantieni le chiavi giorni Lunedì..Domeni
         demo_wk_warn_body: 'These exercises are just an example. Tap <strong>📥 Import your workout here</strong> to load your personal routine.',
         demo_wk_warn_btn: '📥 Import your workout here',
         timer_label: 'Workout / Rest Timer',
+        timer_series_lbl: 'Auto sets:',
+        timer_round_badge: 'Round {cur}/{tot}',
         timer_start: '▶ Start',
         timer_resume: '▶ Resume',
         timer_pause: '⏸ Pause',
@@ -1477,6 +1495,8 @@ Usa ESATTAMENTE questa struttura JSON (mantieni le chiavi giorni Lunedì..Domeni
         toast_swapped: 'Meal swapped!',
         toast_cart_cleared: 'Cart emptied',
         toast_timer_done: '⏱️ Time is up!',
+        toast_timer_round_done: '🔔 Round {cur}/{tot} done! Next round',
+        toast_timer_series_done: '🏁 Set complete ({tot} rounds)!',
         toast_no_wk_kcal: 'Today is a rest day',
         toast_wk_added: '🔥 Logged -{kcal} kcal burned!',
         toast_wk_removed: '↩️ Removed {kcal} kcal',
@@ -1653,7 +1673,7 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
         help_shop_title: '🛒 Aide rapide : Liste de Courses',
         help_shop_body: '<ul class="help-bullet-list"><li><strong>Choisir les jours :</strong> Sélectionnez uniquement les jours souhaités pour calculer les quantités exactes.</li><li><strong>Par rayons :</strong> Légumes, Fruits, Frais et Épicerie sont déjà séparés.</li><li><strong>Cocher en magasin :</strong> Touchez chaque produit pour le déplacer dans le <strong>Panier</strong> en bas et voir le budget estimé.</li></ul>',
         help_workout_title: '💪 Aide rapide : Exercices & Minuteur',
-        help_workout_body: '<ul class="help-bullet-list"><li><strong>Minuteur :</strong> Touchez <strong>20s, 40s ou 60s</strong> puis <strong>▶ Démarrer</strong>.</li><li><strong>Jours de repos :</strong> L\'app vous indique quand aucune séance n\'est prévue.</li><li><strong>Enregistrer la séance :</strong> Appuyez sur <strong>🔥 Noter kcal brûlées</strong> à la fin.</li></ul>',
+        help_workout_body: '<ul class="help-bullet-list"><li><strong>Minuteur :</strong> Touchez <strong>20s, 40s, 60s</strong> ou les séries auto <strong>5x40s, 5x30s</strong> puis <strong>▶ Démarrer</strong>.</li><li><strong>Alarme sonore :</strong> Sonne à chaque tour et avec une sonnerie finale.</li><li><strong>Enregistrer la séance :</strong> Appuyez sur <strong>🔥 Noter kcal brûlées</strong> à la fin.</li></ul>',
         help_stats_title: '📊 Aide rapide : Poids & Calories',
         help_stats_body: '<ul class="help-bullet-list"><li><strong>Noter le poids :</strong> Saisissez votre poids et appuyez sur <strong>💾 Enregistrer Poids</strong>. Dès 2 pesées le graphique s\'affiche.</li><li><strong>Fixer un objectif :</strong> Saisissez le poids cible et appuyez sur <strong>🎯 Fixer Objectif</strong>.</li><li><strong>Journal calories :</strong> Les repas et séances notés ailleurs apparaissent ici automatiquement.</li></ul>',
         help_settings_title: '⚙️ Aide rapide : Plus & Réglages',
@@ -1724,6 +1744,8 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
         demo_wk_warn_body: 'Ces exercices sont démonstratifs. Appuyez sur <strong>📥 Importer votre programme ici</strong> pour charger votre programme personnel.',
         demo_wk_warn_btn: '📥 Importer votre programme ici',
         timer_label: 'Minuteur Exercices / Pause',
+        timer_series_lbl: 'Séries auto :',
+        timer_round_badge: 'Tour {cur}/{tot}',
         timer_start: '▶ Démarrer',
         timer_resume: '▶ Reprendre',
         timer_pause: '⏸ Pause',
@@ -1816,7 +1838,7 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
         ai_s2_copy: '📋 Copier le texte "De Photo à Plan"',
         ai_have_json: '📥 J\'ai déjà le code — Aller à Importer ici',
         modal_paste_title: '📥 Importer votre plan ou programme ici',
-        modal_paste_desc: 'Collez dans le cadre ci-dessous le code reçu de l\'IA et appuyez sur <strong>✅ Charger dans l\'App</strong>.',
+        modal_paste_desc: 'Collez dans le cadre ci-dessous le codice reçu de l\'IA et appuyez sur <strong>✅ Charger dans l\'App</strong>.',
         modal_paste_ph: 'Touchez ici et collez le code...',
         modal_paste_apply: '✅ Charger dans l\'App',
         modal_paste_clip: '📋 Coller',
@@ -1832,7 +1854,7 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
         toast_del_demo: 'Supprimé • Plan d\'exemple restauré',
         toast_del_diet: 'Plan alimentaire supprimé',
         toast_del_wk: 'Programme supprimé',
-        toast_prompt_copied: 'Texte copié ! Collez-le maintenant dans votre chat IA',
+        toast_prompt_copied: 'Texte copiato ! Collez-le maintenant dans votre chat IA',
         toast_pasted: 'Texte collé !',
         toast_paste_hint: 'Maintenez le doigt dans le cadre blanc et touchez "Coller".',
         toast_json_ok: 'Plan chargé con succès !',
@@ -1846,6 +1868,8 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
         toast_swapped: 'Plat remplacé !',
         toast_cart_cleared: 'Panier vidé',
         toast_timer_done: '⏱️ Temps écoulé !',
+        toast_timer_round_done: '🔔 Tour {cur}/{tot} terminé ! Au suivant',
+        toast_timer_series_done: '🏁 Série terminée ({tot} tours) !',
         toast_no_wk_kcal: 'Aujourd\'hui est un jour de repos',
         toast_wk_added: '🔥 -{kcal} kcal brûlées notées !',
         toast_wk_removed: '↩️ {kcal} kcal retirées',
@@ -1864,12 +1888,12 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
           pranzo: 'Déjeuner',
           cena: 'Dîner',
           m1_title: '200 ml Lait + 40 g Flocons d\'avoine + 1 Pomme (Exemple)',
-          m1_recipe: '1. Versez le lait et ajoutez les flocons d\'avena.\n2. Accompagnez d\'1 pomme fraîche.',
+          m1_recipe: '1. Versez le lait et ajoutez les flocons d\'avoine.\n2. Accompagnez d\'1 pomme fraîche.',
           m2_omn_title: '70 g Riz + 120 g Blanc de poulet + 150 g Légumes variés (Exemple)',
           m2_veg_title: '70 g Riz + 120 g Pois chiches + 150 g Légumes variés (Exemple)',
           m2_recipe: '1. Faites cuire le riz.\n2. Servez avec le poulet (ou pois chiches) et les légumes.',
-          m3_omn_title: '120 g Cabillaud + 50 g Pain + 150 g Salade verde (Exemple)',
-          m3_veg_title: '100 g Ricotta + 50 g Pain + 150 g Salade verde (Exemple)',
+          m3_omn_title: '120 g Cabillaud + 50 g Pain + 150 g Salade verte (Exemple)',
+          m3_veg_title: '100 g Ricotta + 50 g Pain + 150 g Salade verte (Exemple)',
           m3_recipe: '1. Préparez le poisson (ou servez la ricotta).\n2. Accompagnez de pain et salade.',
           swap_tag: 'Exemple Démo',
           swap_title: '70 g Pâtes + 100 g Légumineuses + 150 g Légumes (Exemple)',
@@ -1882,7 +1906,7 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
           i_ceci: 'Pois chiches (égouttés)',
           i_verdure: 'Légumes variés de saison',
           i_merluzzo: 'Filet de cabillaud',
-          i_ricotta: 'Ricotta fraîche',
+          i_ricotta: 'Ricotta fresca',
           i_pane: 'Pain complet',
           i_insalata: 'Salade verte',
           i_pasta: 'Pâtes complètes',
@@ -1893,13 +1917,13 @@ Use EXACTLY this JSON structure (keep Italian day keys Lunedì..Domenica and cat
           e1: 'Marche sur place / Échauffement (Exemple)',
           e2: 'Pompes douces au mur (Exemple)',
           e3: 'Gainage léger (Exemple)',
-          e4: 'Mobilità épaules et bras (Exemple)',
+          e4: 'Mobilité épaules et bras (Exemple)',
           e5: 'Abdominaux doux (Exemple)',
           e6: 'Étirements dos et jambes (Exemple)',
           e7: 'Respiration et détente (Exemple)'
         },
-        ai_prompt_scratch: `Génère UNIQUEMENT un codice JSON valide (sans texte avant ni après) pour l'application NutriFit Flow.
-[Écris ici ta demande : es. Régime hebdomadaire 1700 kcal végétarien et omnivore OU programme workout 4 jours + 3 jours repos].
+        ai_prompt_scratch: `Génère SOLO un code JSON valide (sans texte avant ni après) per l'application NutriFit Flow.
+[Écris ici ta demande : es. Régime hebdomadaire 1700 kcal végétarien e omnivore OU programme workout 4 jours + 3 jours repos].
 
 Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lunedì..Domenica et catégories Verdura|Frutta|Proteine|Frigo|Forno|Dispensa) :
 - Pour un PLAN ALIMENTAIRE (inclus toujours "price" en euros estimé selon les prix moyens en supermarché pour la quantité indiquée, et 1-2 "alternatives" pour Déjeuner/Dîner) :
@@ -1913,7 +1937,7 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
         "title": "Description du repas",
         "recipe": "1. Étape de préparation...",
         "items": [
-          { "name": "Ingrédient", "qty": 200, "unit": "g", "cat": "Verdura|Frutta|Proteine|Frigo|Forno|Dispensa", "price": 0.95 }
+          { "name": "Ingrediente", "qty": 200, "unit": "g", "cat": "Verdura|Frutta|Proteine|Frigo|Forno|Dispensa", "price": 0.95 }
         ],
         "alternatives": [
           {
@@ -1933,7 +1957,7 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
 }
 (Utilise toujours les clés jours : Lunedì, Martedì, Mercoledì, Giovedì, Venerdì, Sabato, Domenica).
 
-- Pour un WORKOUT SEMANAL (inclus toujours "kcalByDay" avec l'estimation des calories brûlées par jour actif, 0 les jours de repos) :
+- Pour un WORKOUT SEMANAL (inclus toujours "kcalByDay" con l'estimation des calories brûlées par jour actif, 0 les jours de repos) :
 {
   "name": "💪 Nom du Programme",
   "subtitle": "Objectif et temps de repos",
@@ -2013,7 +2037,7 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
         toast_tips_restored: '¡Consejos reactivados!',
         tip_menu: '<strong>Cómo funciona:</strong> Elige el día abajo. Toca <strong>➕ kcal</strong> para marcar una comida hecha, o <strong>👨‍🍳 Preparación</strong> para ver la receta.',
         tip_shop: '<strong>Cómo funciona:</strong> Selecciona los días para los que vas a comprar: la lista se crea sola. En el súper <strong>toca un producto</strong> para meterlo al carrito.',
-        tip_workout: '<strong>Cómo funciona:</strong> Elige el día para ver los ejercicios. Usa el <strong>Temporizador</strong> arriba y luego toca <strong>Marcar kcal quemadas</strong>.',
+        tip_workout: '<strong>Cómo funciona:</strong> Elige el día para ver los ejercicios. Usa el <strong>Temporizador</strong> arriba para pausas o series automáticas y luego toca <strong>Marcar kcal quemadas</strong>.',
         tip_stats: '<strong>Cómo funciona:</strong> Apunta tu peso cada semana para ver la gráfica hacia tu objetivo. El balance diario de calorías se actualiza solo.',
         tip_settings: '<strong>Cómo funciona:</strong> Aquí puedes cargar tu dieta o tabla, cambiar los colores o conectar Google para guardar tus datos.',
         help_menu_title: '🥗 Ayuda rápida: Menú del Día',
@@ -2021,7 +2045,7 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
         help_shop_title: '🛒 Ayuda rápida: Lista de la Compra',
         help_shop_body: '<ul class="help-bullet-list"><li><strong>Elige los días:</strong> Selecciona solo los días que necesitas para calcular las cantidades exactas.</li><li><strong>Por secciones:</strong> Verdura, Fruta, Refrigerados y Despensa ya están separados.</li><li><strong>Marca al comprar:</strong> Toca cada producto para moverlo al <strong>Carrito</strong> abajo y ver el gasto estimado.</li></ul>',
         help_workout_title: '💪 Ayuda rápida: Ejercicios y Temporizador',
-        help_workout_body: '<ul class="help-bullet-list"><li><strong>Temporizador:</strong> Toca <strong>20s, 40s o 60s</strong> y luego <strong>▶ Iniciar</strong>.</li><li><strong>Días de descanso:</strong> La app te avisa cuando toca recuperar.</li><li><strong>Registra la sesión:</strong> Pulsa <strong>🔥 Marcar kcal quemadas</strong> al terminar.</li></ul>',
+        help_workout_body: '<ul class="help-bullet-list"><li><strong>Temporizador:</strong> Toca <strong>20s, 40s, 60s</strong> o las series auto <strong>5x40s, 5x30s</strong> y luego <strong>▶ Iniciar</strong>.</li><li><strong>Alarma sonora:</strong> Suena en cada vuelta y con timbre final al completar la serie.</li><li><strong>Registra la sesión:</strong> Pulsa <strong>🔥 Marcar kcal quemadas</strong> al terminar.</li></ul>',
         help_stats_title: '📊 Ayuda rápida: Peso y Calorías',
         help_stats_body: '<ul class="help-bullet-list"><li><strong>Anota tu peso:</strong> Escribe tu peso y pulsa <strong>💾 Guardar Peso</strong>. Con 2 registros verás la gráfica.</li><li><strong>Fija tu objetivo:</strong> Escribe el peso meta y pulsa <strong>🎯 Fijar Objetivo</strong>.</li><li><strong>Balance calórico:</strong> Las comidas y ejercicios marcados en otras pestañas aparecen aquí solos.</li></ul>',
         help_settings_title: '⚙️ Ayuda rápida: Más y Ajustes',
@@ -2055,7 +2079,7 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
         meal_registered: 'Marcado',
         meal_recipe: '👨‍🍳 Preparación',
         meal_swap: '🔄 Cambiar plato',
-        meal_default_recipe: 'Preparación sencilla al natural.',
+        meal_default_recipe: 'Preparación sencilla al naturale.',
         shop_title: '🛒 Lista de la Compra',
         shop_cart: '💶 Carrito',
         shop_pcs: 'prod.',
@@ -2092,6 +2116,8 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
         demo_wk_warn_body: 'Estos ejercicios son de muestra. Pulsa <strong>📥 Importar aquí tu rutina</strong> para cargar tu rutina personalizada.',
         demo_wk_warn_btn: '📥 Importar aquí tu rutina',
         timer_label: 'Temporizador Ejercicios / Pausa',
+        timer_series_lbl: 'Series auto:',
+        timer_round_badge: 'Vuelta {cur}/{tot}',
         timer_start: '▶ Iniciar',
         timer_resume: '▶ Reanudar',
         timer_pause: '⏸ Pausa',
@@ -2214,6 +2240,8 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
         toast_swapped: '¡Plato cambiado!',
         toast_cart_cleared: 'Carrito vaciado',
         toast_timer_done: '⏱️ ¡Tiempo agotado!',
+        toast_timer_round_done: '🔔 ¡Vuelta {cur}/{tot} completada! Siguiente',
+        toast_timer_series_done: '🏁 ¡Serie completada ({tot} vueltas)!',
         toast_no_wk_kcal: 'Hoy es día de descanso',
         toast_wk_added: '🔥 ¡Marcadas -{kcal} kcal quemadas!',
         toast_wk_removed: '↩️ Quitadas {kcal} kcal',
@@ -2266,7 +2294,7 @@ Utilise EXACTEMENT cette structure JSON (conserve les clés jours italiennes Lun
           e6: 'Estiramientos de espalda y piernas (Ejemplo)',
           e7: 'Respiración lenta y relajación (Ejemplo)'
         },
-        ai_prompt_scratch: `Genera SOLO un código JSON válido (sin texto antes ni después) para la app NutriFit Flow.
+        ai_prompt_scratch: `Genera SOLO un código JSON valido (sin texto antes ni después) para la app NutriFit Flow.
 [Escribe aquí tu petición: ej. Dieta semanal 1700 kcal vegetariana y omnívora O rutina workout 4 días + 3 días descanso].
 
 Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lunedì..Domenica y categorías Verdura|Frutta|Proteine|Frigo|Forno|Dispensa):
@@ -2529,6 +2557,9 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
       document.getElementById('workoutCardTitle').innerHTML = t('workout_title');
       document.getElementById('lblChooseWorkoutDay').textContent = t('lbl_choose_wk_day');
       document.getElementById('timerLabel').textContent = t('timer_label');
+      const seriesLbl = document.getElementById('timerSeriesLbl');
+      if (seriesLbl) seriesLbl.textContent = t('timer_series_lbl');
+      updateWorkoutTimerDisplay();
       if (!workoutTimerInterval) {
         document.getElementById('btnTimerToggle').textContent = t('timer_start');
       }
@@ -4125,18 +4156,91 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
     }
 
     /* ==========================================================================
-12. WORKOUT SETTIMANALE, TIMER HIIT & CALORIE BRUCIATE GIORNALIERE
+12. WORKOUT SETTIMANALE, TIMER HIIT CON SVEGLIA & SERIE AUTO (5x40s, 5x30s...)
     ========================================================================== */
     let workoutTimerSeconds = 20, workoutTimerPreset = 20, workoutTimerInterval = null;
+    let workoutTotalRounds = 1, workoutCurrentRound = 1;
+    let sharedAudioCtx = null;
+
+    function unlockAndGetAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function playWorkoutAlarmSound(type) {
+      const ctx = unlockAndGetAudioContext();
+      if (navigator.vibrate) {
+        navigator.vibrate(type === 'final' ? [220, 100, 220, 100, 450] : [160, 80, 160]);
+      }
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const notes = type === 'final'
+        ? [
+            { freq: 659.25, start: 0.00, dur: 0.16 },
+            { freq: 880.00, start: 0.20, dur: 0.16 },
+            { freq: 1174.66, start: 0.40, dur: 0.42 }
+          ]
+        : [
+            { freq: 880.00, start: 0.00, dur: 0.14 },
+            { freq: 880.00, start: 0.20, dur: 0.18 }
+          ];
+
+      notes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+        gain.gain.setValueAtTime(0.001, now + n.start);
+        gain.gain.exponentialRampToValueAtTime(0.45, now + n.start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.start);
+        osc.stop(now + n.start + n.dur + 0.02);
+      });
+    }
 
     function updateWorkoutTimerDisplay() {
       const el = document.getElementById('workoutTimerDisplay');
       if (el) el.textContent = `${String(Math.floor(workoutTimerSeconds / 60)).padStart(2, '0')}:${String(workoutTimerSeconds % 60).padStart(2, '0')}`;
+
+      const badge = document.getElementById('timerRoundBadge');
+      if (badge) {
+        if (workoutTotalRounds > 1) {
+          badge.style.display = 'inline-block';
+          badge.textContent = t('timer_round_badge', { cur: workoutCurrentRound, tot: workoutTotalRounds });
+        } else {
+          badge.style.display = 'none';
+        }
+      }
     }
 
     function setWorkoutTimerPreset(sec) {
+      unlockAndGetAudioContext();
       clearInterval(workoutTimerInterval);
       workoutTimerInterval = null;
+      workoutTotalRounds = 1;
+      workoutCurrentRound = 1;
+      workoutTimerPreset = sec;
+      workoutTimerSeconds = sec;
+      document.getElementById('btnTimerToggle').textContent = t('timer_start');
+      updateWorkoutTimerDisplay();
+    }
+
+    function setWorkoutSeriesPreset(rounds, sec) {
+      unlockAndGetAudioContext();
+      clearInterval(workoutTimerInterval);
+      workoutTimerInterval = null;
+      workoutTotalRounds = rounds;
+      workoutCurrentRound = 1;
       workoutTimerPreset = sec;
       workoutTimerSeconds = sec;
       document.getElementById('btnTimerToggle').textContent = t('timer_start');
@@ -4144,6 +4248,7 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
     }
 
     function toggleWorkoutTimer() {
+      unlockAndGetAudioContext();
       const btn = document.getElementById('btnTimerToggle');
       if (workoutTimerInterval) {
         clearInterval(workoutTimerInterval);
@@ -4151,16 +4256,38 @@ Usa EXACTAMENTE esta estructura JSON (mantén las claves de días en italiano Lu
         btn.textContent = t('timer_resume');
         return;
       }
-      if (workoutTimerSeconds <= 0) workoutTimerSeconds = workoutTimerPreset;
+      if (workoutTimerSeconds <= 0) {
+        workoutTimerSeconds = workoutTimerPreset;
+        if (workoutCurrentRound >= workoutTotalRounds) workoutCurrentRound = 1;
+        updateWorkoutTimerDisplay();
+      }
       btn.textContent = t('timer_pause');
       workoutTimerInterval = setInterval(() => {
         workoutTimerSeconds--;
-        updateWorkoutTimerDisplay();
-        if (workoutTimerSeconds <= 0) {
+        if (workoutTimerSeconds > 0) {
+          updateWorkoutTimerDisplay();
+          return;
+        }
+
+        if (workoutTotalRounds > 1 && workoutCurrentRound < workoutTotalRounds) {
+          const finishedRound = workoutCurrentRound;
+          workoutCurrentRound++;
+          workoutTimerSeconds = workoutTimerPreset;
+          updateWorkoutTimerDisplay();
+          playWorkoutAlarmSound('round');
+          showToast(t('toast_timer_round_done', { cur: finishedRound, tot: workoutTotalRounds }));
+        } else {
+          workoutTimerSeconds = 0;
+          updateWorkoutTimerDisplay();
           clearInterval(workoutTimerInterval);
           workoutTimerInterval = null;
           btn.textContent = t('timer_restart');
-          showToast(t('toast_timer_done'));
+          playWorkoutAlarmSound('final');
+          if (workoutTotalRounds > 1) {
+            showToast(t('toast_timer_series_done', { tot: workoutTotalRounds }));
+          } else {
+            showToast(t('toast_timer_done'));
+          }
         }
       }, 1000);
     }
